@@ -1,0 +1,44 @@
+name: Build
+on:
+  push:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test
+      - name: Snapshots
+        run: |
+          swiftc -parse-as-library $(find Shared -name '*.swift') Tools/Snapshot.swift -o /tmp/snapshot
+          /tmp/snapshot shots
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Offset.xcodeproj -scheme Offset -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tee xcodebuild.log | grep -E 'error:|warning:|BUILD'
+      - name: Install and open
+        run: |
+          app=build/Build/Products/Debug-iphonesimulator/Offset.app
+          test -d "$app/PlugIns/OffsetWidget.appex/Metadata.appintents"
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone 16"))][0].udid')
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" "$app"
+          xcrun simctl launch "$phone" com.sfereira.offset
+          sleep 12
+          xcrun simctl io "$phone" screenshot shots/app.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: |
+            shots
+            xcodebuild.log
