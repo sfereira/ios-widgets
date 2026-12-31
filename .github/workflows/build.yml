@@ -45,9 +45,3 @@ jobs:
           path: |
             shots
             xcodebuild.log
-      - name: Print pictures
-        if: ${{ !cancelled() }}
-        run: |
-          for f in shots/*.png; do
-            echo "PIC-BEGIN $(basename "$f")"; base64 -b 4000 -i "$f"; echo "PIC-END"
-          done
