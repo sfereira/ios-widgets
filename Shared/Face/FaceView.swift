@@ -16,11 +16,11 @@ struct FaceMetrics {
     var stacked = true
     var poster = false
 
-    static let small = FaceMetrics(tape: 14, hoursAcross: 12, numberEvery: 0, numeral: 50, label: 11,
+    static let small = FaceMetrics(tape: 14, hoursAcross: 12, numberEvery: 0, numeral: 44, label: 11,
                                    side: 15, topInset: 12, bottomInset: 12)
-    static let medium = FaceMetrics(tape: 25, hoursAcross: 18, numberEvery: 3, numeral: 56, label: 14,
+    static let medium = FaceMetrics(tape: 25, hoursAcross: 18, numberEvery: 3, numeral: 54, label: 14,
                                     side: 18, topInset: 0, bottomInset: 0, stacked: false)
-    static let large = FaceMetrics(tape: 42, hoursAcross: 14, numberEvery: 2, numeral: 124, label: 18,
+    static let large = FaceMetrics(tape: 42, hoursAcross: 14, numberEvery: 2, numeral: 112, label: 18,
                                    side: 20, topInset: 17, bottomInset: 17, poster: true)
 }
 
@@ -144,7 +144,7 @@ struct FaceView: View {
             .minimumScaleFactor(0.75)
         if let onPick {
             Button { onPick(slot) } label: {
-                HStack(spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
                     text
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: metrics.label * 0.6, weight: .bold))
