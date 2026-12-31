@@ -14,9 +14,19 @@ struct Snapshot {
     }
 
     @MainActor static func save(_ view: some View, to url: URL) throws {
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 2
-        guard let image = renderer.cgImage,
+        // Through a Core Graphics context, because CI machines have no Metal device.
+        let scale = 2.0
+        var image: CGImage?
+        ImageRenderer(content: view).render(rasterizationScale: scale) { size, draw in
+            guard let context = CGContext(
+                data: nil, width: Int(size.width * scale), height: Int(size.height * scale),
+                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+            context.scaleBy(x: scale, y: scale)
+            draw(context)
+            image = context.makeImage()
+        }
+        guard let image,
               let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
         else { throw CocoaError(.fileWriteUnknown) }
         try png.write(to: url)
